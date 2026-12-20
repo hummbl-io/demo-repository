@@ -6,7 +6,8 @@ on:
     types: [opened]
 jobs:
   run:
-    runs-on: [self-hosted, Linux]
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
     permissions:
       issues: write
       pull-requests: write
