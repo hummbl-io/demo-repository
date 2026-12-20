@@ -15,5 +15,13 @@ jobs:
           persist-credentials: false
       - name: Require the demo page
         run: test -f index.html && test ! -L index.html && test -s index.html
-      - name: Check the demo heading and markup offline
-        run: python3 -I -S .github/scripts/check_page.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the hash-pinned HTML parser
+        run: >-
+          python -I -m pip install --require-hashes --only-binary=:all: -r .github/scripts/page-requirements.txt
+      - name: Check the demo fragment and parser examples offline
+        run: |
+          python -I -m unittest discover -s .github/scripts -v
+          python -I .github/scripts/check_page.py
