@@ -15,6 +15,5 @@ jobs:
           persist-credentials: false
       - name: Require the demo page
         run: test -f index.html && test ! -L index.html && test -s index.html
-      - uses: anishathalye/proof-html@47a787591515a207d6fc8ef13e016ac42cb877c8 # v1.1.0
-        with:
-          directory: ./
+      - name: Check the demo heading and markup offline
+        run: python3 -I -S .github/scripts/check_page.py
