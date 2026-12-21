@@ -2,10 +2,26 @@ name: Proof HTML
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: [self-hosted, Linux]
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
     steps:
-      - uses: anishathalye/proof-html@47a787591515a207d6fc8ef13e016ac42cb877c8 # v1.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          directory: ./
+          persist-credentials: false
+      - name: Require the demo page
+        run: test -f index.html && test ! -L index.html && test -s index.html
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the hash-pinned HTML parser
+        run: >-
+          python -I -m pip install --require-hashes --only-binary=:all: -r .github/scripts/page-requirements.txt
+      - name: Check the demo fragment and parser examples offline
+        run: |
+          python -I -m unittest discover -s .github/scripts -v
+          python -I .github/scripts/check_page.py
